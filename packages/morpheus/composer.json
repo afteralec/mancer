@@ -1,0 +1,43 @@
+{
+  "$schema": "https://getcomposer.org/schema.json",
+  "name": "mancer/morpheus",
+  "description": "Player authentication for a Mancer server.",
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": "^8.5",
+    "laravel/fortify": "^1.37",
+    "laravel/framework": "^13.0",
+    "laravel/sanctum": "^4.0"
+  },
+  "require-dev": {
+    "orchestra/testbench": "^11.0",
+    "pestphp/pest": "^4.4",
+    "pestphp/pest-plugin-laravel": "^4.1"
+  },
+  "autoload": {
+    "psr-4": {
+      "Mancer\\Morpheus\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Mancer\\Morpheus\\Tests\\": "tests/"
+    }
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "Mancer\\Morpheus\\MorpheusServiceProvider"
+      ]
+    }
+  },
+  "config": {
+    "sort-packages": true,
+    "allow-plugins": {
+      "pestphp/pest-plugin": true
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}

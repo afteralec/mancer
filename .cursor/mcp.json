@@ -1,0 +1,11 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "php",
+            "args": [
+                "local/mancer/server/artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}

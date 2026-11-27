@@ -1,0 +1,13 @@
+[package]
+name = "mancer"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Entrypoint for the `mancer` framework."
+repository = "https://github.com/afteralec/mancer"
+
+[dependencies]
+clap.workspace = true
+cliclack.workspace = true
+derive_more.workspace = true
+minijinja.workspace = true

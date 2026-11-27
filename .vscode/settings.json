@@ -1,0 +1,81 @@
+{
+  "rust-analyzer.check.command": "clippy",
+  "rust-analyzer.check.extraArgs": [
+    "--",
+    "--warn",
+    "clippy::pedantic",
+    "--warn",
+    "clippy::nursery",
+    "--warn",
+    "clippy::unwrap_used",
+    "--warn",
+    "clippy::expect_used",
+  ],
+  "rust-analyzer.files.exclude": [
+    "target"
+  ],
+  "files.watcherExclude": {
+    "**/target/**": true
+  },
+  "workbench.editor.customLabels.patterns": {
+    "**/mod.rs": "${dirname}/mod.rs"
+  },
+  "files.associations": {
+    "*.css": "tailwindcss",
+    "**/compose.sail.yaml": "dockercompose",
+    "**/.env.ci": "dotenv"
+  },
+  "material-icon-theme.files.associations": {
+    "compose.sail.yaml": "docker",
+    ".env.ci": "tune",
+    "*.justfile": "just"
+  },
+  "css.customData": [
+    ".vscode/css.json"
+  ],
+  "eslint.runtime": "node",
+  "laravel-pint.enable": true,
+  "[rust]": {
+    "editor.defaultFormatter": "rust-lang.rust-analyzer",
+    "editor.formatOnSave": true,
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    "editor.detectIndentation": false
+  },
+  "[php]": {
+    "editor.defaultFormatter": "open-southeners.laravel-pint",
+    "editor.formatOnSave": true,
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true,
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true,
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true,
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  },
+  "[css]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true,
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  },
+  "[tailwindcss]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true,
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  }
+}

@@ -1,0 +1,54 @@
+FROM dunglas/frankenphp:php8.5
+
+RUN apt-get update && apt-get install -y \
+    bash \
+    git \
+    libzip-dev \
+    libxml2-dev \
+    libpq-dev \
+    libfreetype6-dev \
+    libjpeg62-turbo-dev \
+    libpng-dev \
+    supervisor \
+    unzip \
+    libicu-dev \
+    icu-devtools \
+    curl \
+    cron \
+    vim \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install \
+    pdo \
+    pdo_pgsql \
+    sockets \
+    pcntl \
+    zip \
+    exif \
+    bcmath \
+    intl \
+    gd
+
+RUN pecl install redis \
+    && docker-php-ext-enable redis
+
+COPY mancer/server /app
+COPY mancer/docker/server/entrypoint.sh /app/docker/entrypoint.sh
+COPY mancer/docker/server/supervisor/supervisor.conf /app/docker/supervisor/supervisor.conf
+COPY mancer/docker/server/crontab /app/docker/crontab
+
+WORKDIR /app
+
+ENV COMPOSER_ALLOW_SUPERUSER=1
+
+RUN composer install --no-dev --prefer-dist --no-interaction
+
+ENV OCTANE_SERVER=frankenphp
+RUN yes | php artisan octane:install --server=frankenphp
+
+RUN /usr/bin/crontab /app/docker/crontab
+
+ENTRYPOINT ["sh", "/app/docker/entrypoint.sh"]

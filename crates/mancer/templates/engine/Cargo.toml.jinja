@@ -1,0 +1,12 @@
+[package]
+name = "rem"
+version = "0.0.0"
+edition = "2021"
+
+[[bin]]
+name = "rem"
+path = "src/main.rs"
+
+[dependencies]
+mancer-rem = "0.1.0"
+tokio = { version = "1.0", features = ["macros", "rt-multi-thread"] }

@@ -1,0 +1,90 @@
+name: {{ name }}
+
+services:
+  proxy:
+    build:
+      context: ../..
+      dockerfile: mancer/docker/proxy/Dockerfile.local
+    env_file: ../../.env
+    environment:
+      RUST_LOG: debug
+      RUST_BACKTRACE: 1
+      SMITHY_URL: http://smithy
+      REM_GRPC_URL: http://engine:50052
+      GRPC_ADDR: 0.0.0.0:50051
+    ports:
+      - "8080:23"
+      - "8091:81"
+    depends_on:
+      - engine
+    restart: unless-stopped
+{% if mancer_root is defined and mancer_root %}
+    entrypoint:
+      - cargo
+      - watch
+      - -w
+      - .
+      - -w
+      - "{{ mancer_root }}/crates/mancer-nyx"
+      - -w
+      - "{{ mancer_root }}/crates/mancer-common"
+      - -s
+      - "cargo build && exec ../../target/debug/nyx"
+{% endif %}
+    networks:
+      - mancer
+    volumes:
+      - ../..:/opt
+{% if mancer_root is defined and mancer_root %}
+      - "{{ mancer_root }}:{{ mancer_root }}"
+{% endif %}
+
+  engine:
+    build:
+      context: ../..
+      dockerfile: mancer/docker/engine/Dockerfile.local
+    environment:
+      RUST_LOG: debug
+      RUST_BACKTRACE: 1
+      NYX_GRPC_URL: http://proxy:50051
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+{% if mancer_root is defined and mancer_root %}
+    entrypoint:
+      - cargo
+      - watch
+      - -w
+      - .
+      - -w
+      - "{{ mancer_root }}/crates/mancer-rem"
+      - -w
+      - "{{ mancer_root }}/crates/mancer-common"
+      - -s
+      - "cargo build && exec ../../target/debug/rem"
+{% endif %}
+    networks:
+      - mancer
+    volumes:
+      - ../..:/opt
+{% if mancer_root is defined and mancer_root %}
+      - "{{ mancer_root }}:{{ mancer_root }}"
+{% endif %}
+
+  redis:
+    image: redis:7-alpine
+    networks:
+      - mancer
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+networks:
+  mancer:
+    name: mancer
+    external: true

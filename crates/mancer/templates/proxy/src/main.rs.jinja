@@ -1,0 +1,8 @@
+#[tokio::main]
+async fn main() -> mancer_nyx::Result<()> {
+    mancer_nyx::main(mancer_common::Assets::new(
+        include_str!("../../../data/assets/title.txt"),
+        include_str!("../../../data/assets/logo.txt"),
+    ))
+    .await
+}

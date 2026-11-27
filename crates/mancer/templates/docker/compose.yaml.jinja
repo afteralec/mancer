@@ -1,0 +1,100 @@
+name: {{ name }}
+
+services:
+  proxy:
+    build:
+      context: ../..
+      dockerfile: mancer/docker/proxy/Dockerfile
+    env_file: ../../.env
+    environment:
+      SMITHY_URL: http://smithy:8000
+      REM_GRPC_URL: http://engine:50052
+      GRPC_ADDR: 0.0.0.0:50051
+    ports:
+      - "8080:23"
+      - "8091:81"
+    depends_on:
+      - engine
+    networks:
+      - mancer
+
+  engine:
+    build:
+      context: ../..
+      dockerfile: mancer/docker/engine/Dockerfile
+    environment:
+      NYX_GRPC_URL: http://proxy:50051
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - mancer
+
+  smithy:
+    build:
+      context: ../..
+      dockerfile: mancer/docker/server/Dockerfile
+    restart: always
+    environment:
+      APP_ENV: production
+      DB_CONNECTION: pgsql
+      DB_HOST: pgsql
+      DB_PORT: "5432"
+      DB_DATABASE: "${DB_DATABASE:-laravel}"
+      DB_USERNAME: "${DB_USERNAME:-sail}"
+      DB_PASSWORD: "${DB_PASSWORD:-password}"
+    volumes:
+      - type: bind
+        source: ../../.env
+        target: /app/.env
+      - type: bind
+        source: ../server/storage
+        target: /app/storage
+    depends_on:
+      pgsql:
+        condition: service_healthy
+    networks:
+      mancer:
+        aliases:
+          - smithy
+
+  pgsql:
+    image: postgres:18-alpine
+    environment:
+      PGPASSWORD: "${DB_PASSWORD:-password}"
+      POSTGRES_DB: "${DB_DATABASE:-laravel}"
+      POSTGRES_USER: "${DB_USERNAME:-sail}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:-password}"
+    volumes:
+      - pgsql:/var/lib/postgresql
+    networks:
+      - mancer
+    healthcheck:
+      test:
+        - CMD
+        - pg_isready
+        - "-q"
+        - "-d"
+        - "${DB_DATABASE:-laravel}"
+        - "-U"
+        - "${DB_USERNAME:-sail}"
+      interval: 5s
+      retries: 3
+      timeout: 5s
+
+  redis:
+    image: redis:7-alpine
+    networks:
+      - mancer
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+networks:
+  mancer:
+
+volumes:
+  pgsql:

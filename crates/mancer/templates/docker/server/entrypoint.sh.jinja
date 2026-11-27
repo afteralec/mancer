@@ -1,0 +1,21 @@
+#!/bin/sh
+
+mkdir -p /app/storage/framework/cache
+mkdir -p /app/storage/framework/sessions
+mkdir -p /app/storage/framework/views
+
+if ! grep -q "^APP_KEY=" ".env" || [ -z "$(grep "^APP_KEY=" ".env" | cut -d '=' -f2)" ]; then
+    php artisan key:generate
+fi
+
+php artisan route:clear
+
+if ! find database/migrations -name '*_create_players_table.php' -print -quit | grep -q .; then
+    php artisan vendor:publish --tag=morpheus-migrations --no-interaction
+    php artisan vendor:publish --tag=morpheus-config --no-interaction
+fi
+
+php artisan migrate --force
+php artisan optimize
+
+exec /usr/bin/supervisord -c /app/docker/supervisor/supervisor.conf

@@ -1,0 +1,20 @@
+[package]
+name = "mancer-common"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Shared library for the `mancer` framework."
+repository = "https://github.com/afteralec/mancer"
+
+[dependencies]
+derive_more.workspace = true
+prost.workspace = true
+serde.workspace = true
+serde_derive.workspace = true
+tokio.workspace = true
+tokio-stream.workspace = true
+tonic.workspace = true
+uuid.workspace = true
+
+[build-dependencies]
+tonic-build.workspace = true

@@ -1,0 +1,13 @@
+[package]
+name = "nyx"
+version = "0.0.0"
+edition = "2021"
+
+[[bin]]
+name = "nyx"
+path = "src/main.rs"
+
+[dependencies]
+mancer-common = "0.1.0"
+mancer-nyx = "0.1.0"
+tokio = { version = "1.0", features = ["macros", "rt-multi-thread"] }

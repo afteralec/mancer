@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package pb;
+
+message Action {
+  string player_id = 1;
+  string input = 2;
+}
+
+enum DisconnectReason {
+  DISCONNECT_REASON_UNSPECIFIED = 0;
+  QUIT = 1;
+  DISCONNECTED = 2;
+  reserved 3;
+  reserved "TIMED_OUT";
+}
+
+message PlayerMessage {
+  string player_id = 1;
+  string prompt = 2;
+  bool no_prompt = 3;
+  repeated string lines = 4;
+  DisconnectReason disconnect_reason = 5;
+}
+
+message Broadcast {
+  repeated PlayerMessage messages = 1;
+}
+
+message NewPlayerRequest {
+  string player_id = 1;
+}
+
+message NewPlayerResponse {
+  string player_id = 1;
+}
+
+message DisconnectedRequest {
+  string player_id = 1;
+  DisconnectReason reason = 2;
+}
+
+message DisconnectedResponse {
+  string player_id = 1;
+}
+
+message HoldRequest {}
+
+message HoldResponse {}
+
+message HoldingRequest {}
+
+message HoldingResponse {}
+
+message ResyncSessionsRequest {}
+
+message ResyncSessionsResponse {}
+
+message SessionsRequest {
+  repeated string player_ids = 1;
+}
+
+message SessionsResponse {}
+
+service Rem {
+  rpc Session(stream Action) returns (stream Broadcast);
+  rpc NewPlayer(NewPlayerRequest) returns (NewPlayerResponse);
+  rpc Disconnected(DisconnectedRequest) returns (DisconnectedResponse);
+  rpc Holding(HoldingRequest) returns (HoldingResponse);
+  rpc Sessions(SessionsRequest) returns (SessionsResponse);
+}
+
+service Nyx {
+  rpc Hold(HoldRequest) returns (HoldResponse);
+  rpc ResyncSessions(ResyncSessionsRequest) returns (ResyncSessionsResponse);
+}

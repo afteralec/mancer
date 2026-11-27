@@ -1,0 +1,10 @@
+[workspace]
+resolver = "2"
+members = ["mancer/engine", "mancer/proxy"]
+{% if mancer_root is defined and mancer_root %}
+
+[patch.crates-io]
+mancer-common = { path = "{{ mancer_root }}/crates/mancer-common" }
+mancer-rem = { path = "{{ mancer_root }}/crates/mancer-rem" }
+mancer-nyx = { path = "{{ mancer_root }}/crates/mancer-nyx" }
+{% endif %}
