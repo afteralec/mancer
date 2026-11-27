@@ -178,10 +178,9 @@ fn composer_install(
             "--build",
             "-T",
             "laravel.test",
-            "composer",
-            "install",
-            "--no-interaction",
-            "--prefer-dist",
+            "bash",
+            "-lc",
+            "composer install --no-interaction --prefer-dist && composer run-script post-create-project-cmd",
         ]);
     run(&mut command, verbose)?.map_err(|source| Error::Composer { source })?;
     Ok(())

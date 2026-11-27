@@ -5,11 +5,13 @@ services:
     build:
       context: ../..
       dockerfile: mancer/docker/proxy/Dockerfile
-    env_file: ../../.env
     environment:
       SMITHY_URL: http://smithy:8000
       REM_GRPC_URL: http://engine:50052
       GRPC_ADDR: 0.0.0.0:50051
+    secrets:
+      - source: nyx
+        target: /run/secrets/keys/nyx
     ports:
       - "8080:23"
       - "8091:81"
@@ -37,7 +39,9 @@ services:
       dockerfile: mancer/docker/server/Dockerfile
     restart: always
     environment:
+      NYX_KEY: /secrets/keys/nyx
       APP_ENV: production
+      APP_DEBUG: "false"
       DB_CONNECTION: pgsql
       DB_HOST: pgsql
       DB_PORT: "5432"
@@ -46,11 +50,14 @@ services:
       DB_PASSWORD: "${DB_PASSWORD:-password}"
     volumes:
       - type: bind
-        source: ../../.env
+        source: ../server/.env
         target: /app/.env
       - type: bind
         source: ../server/storage
         target: /app/storage
+      - type: bind
+        source: ../../secrets
+        target: /secrets
     depends_on:
       pgsql:
         condition: service_healthy
@@ -98,3 +105,7 @@ networks:
 
 volumes:
   pgsql:
+
+secrets:
+  nyx:
+    file: ../../secrets/keys/nyx

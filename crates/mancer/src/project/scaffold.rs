@@ -31,8 +31,8 @@ impl std::error::Error for Error {
 
 const PROJECT: &[(&str, &str)] = &[
     ("Cargo.toml", "project:Cargo.toml"),
-    (".env.example", "project:.env.example"),
-    (".env", "project:.env.example"),
+    ("secrets/.gitignore", "project:secrets:.gitignore"),
+    ("secrets/keys/.gitignore", "project:secrets:keys:.gitignore"),
     (".dockerignore", "project:.dockerignore"),
     ("data/assets/title.txt", "data:assets:title.txt"),
     ("data/assets/logo.txt", "data:assets:logo.txt"),
@@ -45,7 +45,7 @@ const DOCKER: &[(&str, &str)] = &[
 
 /// Writes the project files, then the engine, proxy, and server.
 ///
-/// `wrote` is called with `(done, total)` before the first file and after each file, including the server env symlink. `total` is the number of files those writes produce.
+/// `wrote` is called with `(done, total)` before the first file and after each file. `total` is the number of files those writes produce.
 ///
 /// # Errors
 ///
@@ -63,8 +63,7 @@ pub fn scaffold(
         + proxy::CRATE.len()
         + proxy::DOCKER.len()
         + server::APP.len()
-        + server::DOCKER.len()
-        + 1) as u64;
+        + server::DOCKER.len()) as u64;
     let mut done = 0;
     wrote(done, total);
     let mut advance = || {

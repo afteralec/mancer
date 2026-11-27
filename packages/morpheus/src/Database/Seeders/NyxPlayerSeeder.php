@@ -5,15 +5,14 @@ declare(strict_types=1);
 namespace Mancer\Morpheus\Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Mancer\Morpheus\Models\Player;
+use RuntimeException;
 
 class NyxPlayerSeeder extends Seeder
 {
     /**
-     * Create the Nyx service player and store the hash of NYX_TOKEN.
-     *
-     * Nyx sends that same value as SMITHY_TOKEN.
+     * Create the Nyx service player and write its Sanctum token to the key file.
      */
     public function run(): void
     {
@@ -26,25 +25,17 @@ class NyxPlayerSeeder extends Seeder
 
         if (! $player instanceof Player) {
             $player = $this->createPlayer($username);
-            if (! $player instanceof Player) {
-                return;
-            }
         }
 
         $this->syncToken($player);
     }
 
-    private function createPlayer(string $username): ?Player
+    private function createPlayer(string $username): Player
     {
-        $passphrase = config('nyx.passphrase');
-        if (! is_string($passphrase) || $passphrase === '') {
-            return null;
-        }
-
         $data = [
             'username' => $username,
             'name' => config('nyx.name'),
-            'passphrase' => Hash::make($passphrase),
+            'passphrase' => Str::password(),
         ];
 
         if (config('nyx.email')) {
@@ -57,17 +48,37 @@ class NyxPlayerSeeder extends Seeder
 
     private function syncToken(Player $player): void
     {
-        $plain = config('nyx.token');
-        if (! is_string($plain) || $plain === '') {
-            return;
+        $name = config('nyx.token_name');
+        if (! is_string($name) || $name === '') {
+            $name = 'nyx';
         }
 
-        $player->tokens()->updateOrCreate(
-            ['name' => config('nyx.token_name')],
-            [
-                'token' => hash('sha256', $plain),
-                'abilities' => config('nyx.token_abilities'),
-            ],
-        );
+        $abilities = config('nyx.token_abilities');
+        if (! is_array($abilities)) {
+            $abilities = ['nyx:player:auth'];
+        }
+
+        $player->tokens()->where('name', $name)->delete();
+        $issued = $player->createToken($name, $abilities);
+        $this->writeKey($issued->plainTextToken);
+    }
+
+    private function writeKey(string $plain): void
+    {
+        $path = config('nyx.key');
+        if (! is_string($path) || $path === '') {
+            throw new RuntimeException('The Nyx key path is missing.');
+        }
+
+        $directory = dirname($path);
+        if (! is_dir($directory) && ! mkdir($directory, 0700, true) && ! is_dir($directory)) {
+            throw new RuntimeException("Unable to create {$directory}.");
+        }
+
+        if (file_put_contents($path, $plain) === false) {
+            throw new RuntimeException("Unable to write the Nyx key to {$path}.");
+        }
+
+        chmod($path, 0600);
     }
 }

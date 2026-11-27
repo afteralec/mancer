@@ -22,8 +22,12 @@ const TEMPLATES: &[Template] = &[
         include_str!("../templates/Cargo.toml.jinja"),
     ),
     Template::new(
-        "project:.env.example",
-        include_str!("../templates/.env.example.jinja"),
+        "project:secrets:.gitignore",
+        include_str!("../templates/secrets/.gitignore.jinja"),
+    ),
+    Template::new(
+        "project:secrets:keys:.gitignore",
+        include_str!("../templates/secrets/keys/.gitignore.jinja"),
     ),
     Template::new(
         "project:.dockerignore",
@@ -132,6 +136,10 @@ const TEMPLATES: &[Template] = &[
     Template::new(
         "server:.gitignore",
         include_str!("../templates/server/.gitignore.jinja"),
+    ),
+    Template::new(
+        "server:.env",
+        include_str!("../templates/server/.env.jinja"),
     ),
     Template::new(
         "server:bootstrap:app.php",

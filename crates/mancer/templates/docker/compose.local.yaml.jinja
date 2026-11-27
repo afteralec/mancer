@@ -5,13 +5,15 @@ services:
     build:
       context: ../..
       dockerfile: mancer/docker/proxy/Dockerfile.local
-    env_file: ../../.env
     environment:
       RUST_LOG: debug
       RUST_BACKTRACE: 1
       SMITHY_URL: http://smithy
       REM_GRPC_URL: http://engine:50052
       GRPC_ADDR: 0.0.0.0:50051
+    secrets:
+      - source: nyx
+        target: /run/secrets/keys/nyx
     ports:
       - "8080:23"
       - "8091:81"
@@ -88,3 +90,7 @@ networks:
   mancer:
     name: mancer
     external: true
+
+secrets:
+  nyx:
+    file: ../../secrets/keys/nyx

@@ -8,13 +8,13 @@ return [
     | Nyx Service User
     |--------------------------------------------------------------------------
     |
-    | Sanctum credentials for the Nyx proxy. Nyx sends `token` as SMITHY_TOKEN.
-    |
+    | Sanctum credentials for the Nyx proxy. This is generated automatically
+    | during project setup.
     */
 
-    'token_name' => env('NYX_TOKEN_NAME', 'nyx'),
+    'key' => env('NYX_KEY', '/secrets/keys/nyx'),
 
-    'token' => env('NYX_TOKEN'),
+    'token_name' => env('NYX_TOKEN_NAME', 'nyx'),
 
     'token_abilities' => [
         'nyx:player:auth',
@@ -25,6 +25,4 @@ return [
     'name' => env('NYX_NAME', 'Nyx'),
 
     'email' => env('NYX_EMAIL'),
-
-    'passphrase' => env('NYX_PASSPHRASE'),
 ];

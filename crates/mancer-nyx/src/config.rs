@@ -1,12 +1,13 @@
 use derive_more::Display;
 use std::net::SocketAddr;
+use std::path::Path;
 
 const REM_GRPC_URL: &str = "REM_GRPC_URL";
 const DEFAULT_REM_GRPC_URL: &str = "http://rem:50052";
 const GRPC_ADDR: &str = "GRPC_ADDR";
 const DEFAULT_GRPC_ADDR: &str = "0.0.0.0:50051";
 const SMITHY_URL: &str = "SMITHY_URL";
-const SMITHY_TOKEN: &str = "SMITHY_TOKEN";
+const KEYS: &str = "/run/secrets/keys";
 
 pub type Result<T> = std::result::Result<T, Error>;
 
@@ -23,6 +24,13 @@ pub enum Error {
         configured: String,
         source: std::net::AddrParseError,
     },
+    #[display("missing Nyx key {path}: {source}")]
+    Key {
+        path: String,
+        source: std::io::Error,
+    },
+    #[display("Nyx key {path} is empty")]
+    KeyEmpty { path: String },
 }
 
 impl std::error::Error for Error {
@@ -30,6 +38,8 @@ impl std::error::Error for Error {
         match self {
             Self::Missing { source, .. } => Some(source),
             Self::Addr { source, .. } => Some(source),
+            Self::Key { source, .. } => Some(source),
+            Self::KeyEmpty { .. } => None,
         }
     }
 }
@@ -46,7 +56,7 @@ pub struct Config {
 impl Config {
     /// # Errors
     ///
-    /// Returns an error when `SMITHY_URL` or `SMITHY_TOKEN` is missing, or `GRPC_ADDR` is not a socket address.
+    /// Returns an error when `SMITHY_URL` is missing, `/run/secrets/keys/nyx` cannot be read, or `GRPC_ADDR` is not a socket address.
     /// A missing `REM_GRPC_URL` uses `http://rem:50052`. A missing `GRPC_ADDR` uses `0.0.0.0:50051`.
     pub(crate) fn new() -> Result<Self> {
         let rem_grpc_url = mancer_common::env::get(REM_GRPC_URL, DEFAULT_REM_GRPC_URL);
@@ -61,7 +71,7 @@ impl Config {
             rem_grpc_url,
             grpc_addr,
             smithy_url: required(SMITHY_URL)?,
-            smithy_token: required(SMITHY_TOKEN)?,
+            smithy_token: sanctum_token()?,
         })
     }
 
@@ -88,4 +98,19 @@ impl Config {
 
 fn required(key: &'static str) -> Result<String> {
     std::env::var(key).map_err(|source| Error::Missing { key, source })
+}
+
+fn sanctum_token() -> Result<String> {
+    let path = Path::new(KEYS).join("nyx");
+    let token = std::fs::read_to_string(&path).map_err(|source| Error::Key {
+        path: path.display().to_string(),
+        source,
+    })?;
+    let token = token.trim();
+    if token.is_empty() {
+        return Err(Error::KeyEmpty {
+            path: path.display().to_string(),
+        });
+    }
+    Ok(token.to_string())
 }

@@ -67,11 +67,10 @@ test('authentication fails with missing credentials', function () {
 
 test('configured nyx token authenticates player login', function () {
     /** @var TestCase $this */
-    $plain = 'nyx-service-token';
+    $key = tempnam(sys_get_temp_dir(), 'nyx');
     config([
-        'nyx.token' => $plain,
+        'nyx.key' => $key,
         'nyx.username' => 'mancer_nyx',
-        'nyx.passphrase' => 'service-passphrase',
         'nyx.token_name' => 'nyx',
         'nyx.token_abilities' => ['nyx:player:auth'],
     ]);
@@ -80,7 +79,8 @@ test('configured nyx token authenticates player login', function () {
 
     $this->seed(NyxPlayerSeeder::class);
 
-    $response = $this->withToken($plain)->postJson('/api/login', [
+    $plain = file_get_contents($key);
+    $response = $this->withToken(is_string($plain) ? $plain : '')->postJson('/api/login', [
         'username' => $player->username,
         'passphrase' => 'password',
     ]);

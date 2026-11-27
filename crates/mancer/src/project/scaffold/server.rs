@@ -6,6 +6,8 @@ pub(super) const APP: &[(&str, &str)] = &[
     ("artisan", "server:artisan"),
     ("composer.json", "server:composer.json"),
     (".gitignore", "server:.gitignore"),
+    (".env.example", "server:.env"),
+    (".env", "server:.env"),
     ("bootstrap/app.php", "server:bootstrap:app.php"),
     ("bootstrap/providers.php", "server:bootstrap:providers.php"),
     (
@@ -95,7 +97,7 @@ pub(super) const DOCKER: &[(&str, &str)] = &[
 ///
 /// # Errors
 ///
-/// Returns an error when a directory cannot be created, a template cannot be rendered, a file cannot be written, or the env symlink cannot be created.
+/// Returns an error when a directory cannot be created, a template cannot be rendered, or a file cannot be written.
 pub(super) fn server(
     server_dir: &Path,
     docker_dir: &Path,
@@ -105,7 +107,5 @@ pub(super) fn server(
 ) -> Result<()> {
     templates.write(server_dir, APP, context, wrote)?;
     templates.write(docker_dir, DOCKER, context, wrote)?;
-    std::os::unix::fs::symlink("../../.env", server_dir.join(".env"))?;
-    wrote();
     Ok(())
 }

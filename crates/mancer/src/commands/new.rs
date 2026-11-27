@@ -230,8 +230,22 @@ mancer-nyx = { path = \"/src/crates/mancer-nyx\" }
             if rendered.contains("repositories") || rendered.contains("packages/morpheus") {
                 return Err(rendered.into());
             }
-            if !rendered.contains("\"mancer/morpheus\": \"^0.1.0\"") {
+            if !rendered.contains("\"mancer/morpheus\": \"^0.1.0\"") || rendered.contains("boost:update") {
                 return Err(rendered.into());
+            }
+            for line in [
+                "\"setup\"",
+                "\"post-update-cmd\"",
+                "\"post-root-package-install\"",
+                "\"post-create-project-cmd\"",
+                "\"pre-package-uninstall\"",
+                "@php artisan key:generate --ansi",
+                "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
+                "Illuminate\\\\Foundation\\\\ComposerScripts::prePackageUninstall",
+            ] {
+                if !rendered.contains(line) {
+                    return Err(format!("{line} missing from {rendered}").into());
+                }
             }
         }
         Ok(())
@@ -243,8 +257,22 @@ mancer-nyx = { path = \"/src/crates/mancer-nyx\" }
         if !rendered.contains("\"url\": \"/src/packages/morpheus\"") {
             return Err(rendered.into());
         }
-        if !rendered.contains("\"mancer/morpheus\": \"^0.1.0\"") {
+        if !rendered.contains("\"mancer/morpheus\": \"^0.1.0\"") || rendered.contains("boost:update") {
             return Err(rendered.into());
+        }
+        for line in [
+            "\"setup\"",
+            "\"post-update-cmd\"",
+            "\"post-root-package-install\"",
+            "\"post-create-project-cmd\"",
+            "\"pre-package-uninstall\"",
+            "@php artisan key:generate --ansi",
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
+            "Illuminate\\\\Foundation\\\\ComposerScripts::prePackageUninstall",
+        ] {
+            if !rendered.contains(line) {
+                return Err(format!("{line} missing from {rendered}").into());
+            }
         }
         Ok(())
     }
