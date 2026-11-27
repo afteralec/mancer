@@ -230,7 +230,7 @@ mancer-nyx = { path = \"/src/crates/mancer-nyx\" }
             if rendered.contains("repositories") || rendered.contains("packages/morpheus") {
                 return Err(rendered.into());
             }
-            if !rendered.contains("\"mancer/morpheus\": \"@dev\"") {
+            if !rendered.contains("\"mancer/morpheus\": \"^0.1.0\"") {
                 return Err(rendered.into());
             }
         }
@@ -243,7 +243,7 @@ mancer-nyx = { path = \"/src/crates/mancer-nyx\" }
         if !rendered.contains("\"url\": \"/src/packages/morpheus\"") {
             return Err(rendered.into());
         }
-        if !rendered.contains("\"mancer/morpheus\": \"@dev\"") {
+        if !rendered.contains("\"mancer/morpheus\": \"^0.1.0\"") {
             return Err(rendered.into());
         }
         Ok(())

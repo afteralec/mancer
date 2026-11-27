@@ -1,5 +1,6 @@
 /target
 .env
+/.packagist
 .DS_Store
 *.log
 .pnpm-store
